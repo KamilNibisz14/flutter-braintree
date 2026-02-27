@@ -17,6 +17,7 @@ public class DropInActivity extends AppCompatActivity implements DropInListener{
     private Boolean started = false;
     private DropInRequest dropInRequest;
 
+    @SuppressWarnings("deprecation")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
