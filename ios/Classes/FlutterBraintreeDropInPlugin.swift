@@ -155,7 +155,13 @@ public class FlutterBraintreeDropInPlugin: BaseFlutterBraintreePlugin, FlutterPl
                 return
             }
                 
-            UIApplication.shared.keyWindow?.rootViewController?.present(existingDropInController, animated: true, completion: nil)
+            guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+                  let rootViewController = windowScene.windows.first(where: { $0.isKeyWindow })?.rootViewController else {
+                result(FlutterError(code: "braintree_error", message: "Unable to find root view controller", details: nil))
+                isHandlingResult = false
+                return
+            }
+            rootViewController.present(existingDropInController, animated: true, completion: nil)
         }
     }
     
@@ -182,7 +188,11 @@ public class FlutterBraintreeDropInPlugin: BaseFlutterBraintreePlugin, FlutterPl
         
         applePayController.delegate = self
         
-        UIApplication.shared.keyWindow?.rootViewController?.present(applePayController, animated: true, completion: nil)
+        guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+              let rootViewController = windowScene.windows.first(where: { $0.isKeyWindow })?.rootViewController else {
+            return
+        }
+        rootViewController.present(applePayController, animated: true, completion: nil)
     }
     
     private func handleResult(result: BTDropInResult?, error: Error?, flutterResult: FlutterResult, deviceData: String?) {
@@ -210,36 +220,19 @@ extension FlutterBraintreeDropInPlugin: PKPaymentAuthorizationViewControllerDele
         controller.dismiss(animated: true, completion: nil)
     }
     
-    @available(iOS 11.0, *)
     public func paymentAuthorizationViewController(_ controller: PKPaymentAuthorizationViewController, didAuthorizePayment payment: PKPayment, handler completion: @escaping (PKPaymentAuthorizationResult) -> Void) {
         guard let apiClient = BTAPIClient(authorization: authorization) else { return }
         let applePayClient = BTApplePayClient(apiClient: apiClient)
-        
+
         applePayClient.tokenizeApplePay(payment) { (tokenizedPaymentMethod, error) in
             guard let paymentMethod = tokenizedPaymentMethod, error == nil else {
                 completion(PKPaymentAuthorizationResult(status: .failure, errors: nil))
                 return
             }
-            
+
             print(paymentMethod.nonce)
             self.handleApplePayResult(paymentMethod, flutterResult: self.completionBlock)
             completion(PKPaymentAuthorizationResult(status: .success, errors: nil))
-        }
-    }
-
-    public func paymentAuthorizationViewController(_ controller: PKPaymentAuthorizationViewController, didAuthorizePayment payment: PKPayment, completion: @escaping (PKPaymentAuthorizationStatus) -> Void) {
-        guard let apiClient = BTAPIClient(authorization: authorization) else { return }
-        let applePayClient = BTApplePayClient(apiClient: apiClient)
-        
-        applePayClient.tokenizeApplePay(payment) { (tokenizedPaymentMethod, error) in
-            guard let paymentMethod = tokenizedPaymentMethod, error == nil else {
-                completion(.failure)
-                return
-            }
-            
-            print(paymentMethod.nonce)
-            self.handleApplePayResult(paymentMethod, flutterResult: self.completionBlock)
-            completion(.success)
         }
     }
 }

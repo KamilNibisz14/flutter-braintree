@@ -5,7 +5,7 @@ import 'result.dart';
 
 class Braintree {
   static const MethodChannel _kChannel =
-      const MethodChannel('flutter_braintree.custom');
+      MethodChannel('flutter_braintree.custom');
 
   const Braintree._();
 

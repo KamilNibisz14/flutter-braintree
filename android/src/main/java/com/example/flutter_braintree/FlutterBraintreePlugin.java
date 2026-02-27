@@ -1,7 +1,6 @@
 package com.example.flutter_braintree;
 
 import android.app.Activity;
-import android.content.Context;
 import android.content.Intent;
 
 
@@ -15,7 +14,6 @@ import io.flutter.plugin.common.MethodCall;
 import io.flutter.plugin.common.MethodChannel;
 import io.flutter.plugin.common.MethodChannel.MethodCallHandler;
 import io.flutter.plugin.common.MethodChannel.Result;
-import io.flutter.plugin.common.PluginRegistry.Registrar;
 import io.flutter.plugin.common.PluginRegistry.ActivityResultListener;
 
 public class FlutterBraintreePlugin implements FlutterPlugin, ActivityAware, MethodCallHandler, ActivityResultListener {
@@ -25,15 +23,6 @@ public class FlutterBraintreePlugin implements FlutterPlugin, ActivityAware, Met
   private Result activeResult;
 
   private FlutterBraintreeDropIn dropIn;
-
-  public static void registerWith(Registrar registrar) {
-    FlutterBraintreeDropIn.registerWith(registrar);
-    final MethodChannel channel = new MethodChannel(registrar.messenger(), "flutter_braintree.custom");
-    FlutterBraintreePlugin plugin = new FlutterBraintreePlugin();
-    plugin.activity = registrar.activity();
-    registrar.addActivityResultListener(plugin);
-    channel.setMethodCallHandler(plugin);
-  }
 
   @Override
   public void onAttachedToEngine(FlutterPluginBinding binding) {
@@ -115,6 +104,7 @@ public class FlutterBraintreePlugin implements FlutterPlugin, ActivityAware, Met
     }
   }
 
+  @SuppressWarnings("deprecation")
   @Override
   public boolean onActivityResult(int requestCode, int resultCode, Intent data) {
     if (activeResult == null)
